@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>功德木鱼</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">功德木鱼</h1>
+    
+    <div id="main-buttons" class="button-group">
+      <button id="btn-merit" class="btn">🪷 积功德</button>
+      <button id="btn-coin" class="btn">🪙 抛硬币</button>
+      <button id="btn-stats" class="btn">📊 功德统计</button>
+    </div>
+    
+    <div id="merit-active" class="merit-active hidden">
+      <div class="current-merit">
+        <span>当前功德：</span>
+        <span id="current-merit-count">0</span>
+      </div>
+      <button id="btn-end-merit" class="btn btn-danger">结束积累功德</button>
+    </div>
+    
+    <div id="stats-view" class="stats-view hidden">
+      <div class="stats-title">今日功德统计</div>
+      <div class="stats-content">
+        <div class="stat-item">
+          <span class="stat-label">累计功德</span>
+          <span class="stat-value" id="today-merit">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">敲击次数</span>
+          <span class="stat-value" id="today-hits">0</span>
+        </div>
+      </div>
+      <button id="btn-back" class="btn">返回</button>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
