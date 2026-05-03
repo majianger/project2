@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <defs>
-    <linearGradient id="grad16" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="woodGrad16" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#D2691E;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#A0522D;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#654321;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <circle cx="8" cy="8" r="7" fill="url(#grad16)" stroke="#654321" stroke-width="1"/>
-  <circle cx="8" cy="8" r="4" fill="#DEB887"/>
-  <text x="8" y="11" text-anchor="middle" font-size="6" fill="#8B4513">🪷</text>
+  <ellipse cx="8" cy="8" rx="7" ry="5" fill="url(#woodGrad16)" stroke="#3E2723" stroke-width="1"/>
+  <ellipse cx="8" cy="8" rx="4" ry="3" fill="#D2691E" opacity="0.5"/>
+  <path d="M5 8 Q8 5 11 8 Q8 11 5 8" fill="#3E2723" opacity="0.6"/>
+  <circle cx="6" cy="7" r="1" fill="#1a1a1a"/>
+  <circle cx="10" cy="7" r="1" fill="#1a1a1a"/>
 </svg>

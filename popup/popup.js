@@ -1,9 +1,18 @@
-let isMeritActive = false;
-let currentMeritCount = 0;
+const STORAGE_KEY_SESSION = 'meritSession';
+const STORAGE_KEY_ACTIVE = 'isMeritActive';
 
 function getTodayKey() {
   const today = new Date();
   return `stats_${today.getFullYear()}_${today.getMonth() + 1}_${today.getDate()}`;
+}
+
+async function getStorageValue(key) {
+  const result = await chrome.storage.local.get(key);
+  return result[key];
+}
+
+async function setStorageValue(key, value) {
+  await chrome.storage.local.set({ [key]: value });
 }
 
 async function getTodayStats() {
@@ -29,7 +38,6 @@ function showMeritActive() {
   document.getElementById('main-buttons').classList.add('hidden');
   document.getElementById('merit-active').classList.remove('hidden');
   document.getElementById('stats-view').classList.add('hidden');
-  updateMeritDisplay();
 }
 
 function showStatsView() {
@@ -38,8 +46,8 @@ function showStatsView() {
   document.getElementById('stats-view').classList.remove('hidden');
 }
 
-function updateMeritDisplay() {
-  document.getElementById('current-merit-count').textContent = currentMeritCount;
+function updateMeritDisplay(count) {
+  document.getElementById('current-merit-count').textContent = count;
 }
 
 async function sendMessageToTab(action, data = {}) {
@@ -50,23 +58,26 @@ async function sendMessageToTab(action, data = {}) {
 }
 
 async function startMerit() {
-  isMeritActive = true;
-  currentMeritCount = 0;
+  await setStorageValue(STORAGE_KEY_ACTIVE, true);
+  await setStorageValue(STORAGE_KEY_SESSION, 0);
   await sendMessageToTab('startMerit');
   showMeritActive();
+  updateMeritDisplay(0);
 }
 
 async function endMerit() {
-  if (currentMeritCount > 0) {
+  const sessionMerit = await getStorageValue(STORAGE_KEY_SESSION) || 0;
+  
+  if (sessionMerit > 0) {
     const stats = await getTodayStats();
     await saveTodayStats(
-      stats.merit + currentMeritCount,
-      stats.hits + currentMeritCount
+      stats.merit + sessionMerit,
+      stats.hits + sessionMerit
     );
   }
   
-  isMeritActive = false;
-  currentMeritCount = 0;
+  await setStorageValue(STORAGE_KEY_ACTIVE, false);
+  await setStorageValue(STORAGE_KEY_SESSION, 0);
   await sendMessageToTab('endMerit');
   showMainButtons();
 }
@@ -83,10 +94,32 @@ async function showStats() {
   showStatsView();
 }
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'meritAdded') {
-    currentMeritCount += 1;
-    updateMeritDisplay();
+async function init() {
+  const isActive = await getStorageValue(STORAGE_KEY_ACTIVE);
+  const sessionMerit = await getStorageValue(STORAGE_KEY_SESSION) || 0;
+  
+  if (isActive) {
+    showMeritActive();
+    updateMeritDisplay(sessionMerit);
+  } else {
+    showMainButtons();
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, namespace) => {
+  if (namespace === 'local') {
+    if (changes[STORAGE_KEY_ACTIVE]) {
+      const newValue = changes[STORAGE_KEY_ACTIVE].newValue;
+      if (newValue) {
+        showMeritActive();
+      } else {
+        showMainButtons();
+      }
+    }
+    if (changes[STORAGE_KEY_SESSION]) {
+      const newValue = changes[STORAGE_KEY_SESSION].newValue || 0;
+      updateMeritDisplay(newValue);
+    }
   }
 });
 
@@ -95,3 +128,5 @@ document.getElementById('btn-coin').addEventListener('click', tossCoin);
 document.getElementById('btn-stats').addEventListener('click', showStats);
 document.getElementById('btn-end-merit').addEventListener('click', endMerit);
 document.getElementById('btn-back').addEventListener('click', showMainButtons);
+
+document.addEventListener('DOMContentLoaded', init);

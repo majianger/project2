@@ -1,10 +1,12 @@
 let muyuContainer = null;
 let coinOverlay = null;
 let coinContainer = null;
-let isMeritActive = false;
 let sessionMeritCount = 0;
 
 let audioContext = null;
+
+const STORAGE_KEY_SESSION = 'meritSession';
+const STORAGE_KEY_ACTIVE = 'isMeritActive';
 
 function initAudio() {
   if (!audioContext) {
@@ -76,6 +78,15 @@ function playCoinSound() {
   });
 }
 
+async function getStorageValue(key) {
+  const result = await chrome.storage.local.get(key);
+  return result[key];
+}
+
+async function setStorageValue(key, value) {
+  await chrome.storage.local.set({ [key]: value });
+}
+
 function createMuyu() {
   if (muyuContainer) return;
   
@@ -92,9 +103,11 @@ function createMuyu() {
   
   const muyu = muyuContainer.querySelector('.merit-muyu');
   muyu.addEventListener('click', handleMuyuClick);
+  
+  updateMeritDisplay();
 }
 
-function handleMuyuClick(e) {
+async function handleMuyuClick(e) {
   e.preventDefault();
   e.stopPropagation();
   
@@ -110,7 +123,7 @@ function handleMuyuClick(e) {
   updateMeritDisplay();
   playWoodenFishSound();
   
-  chrome.runtime.sendMessage({ action: 'meritAdded' });
+  await setStorageValue(STORAGE_KEY_SESSION, sessionMeritCount);
 }
 
 function showPlusOne(x, y) {
@@ -147,15 +160,17 @@ function removeMuyu() {
   }
 }
 
-function startMerit() {
-  isMeritActive = true;
+async function startMerit() {
   sessionMeritCount = 0;
+  await setStorageValue(STORAGE_KEY_ACTIVE, true);
+  await setStorageValue(STORAGE_KEY_SESSION, 0);
   createMuyu();
 }
 
-function endMerit() {
-  isMeritActive = false;
+async function endMerit() {
   sessionMeritCount = 0;
+  await setStorageValue(STORAGE_KEY_ACTIVE, false);
+  await setStorageValue(STORAGE_KEY_SESSION, 0);
   removeMuyu();
 }
 
@@ -237,3 +252,35 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
   return true;
 });
+
+async function init() {
+  const isActive = await getStorageValue(STORAGE_KEY_ACTIVE);
+  if (isActive) {
+    const savedMerit = await getStorageValue(STORAGE_KEY_SESSION);
+    sessionMeritCount = savedMerit || 0;
+    createMuyu();
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, namespace) => {
+  if (namespace === 'local') {
+    if (changes[STORAGE_KEY_ACTIVE]) {
+      const newValue = changes[STORAGE_KEY_ACTIVE].newValue;
+      if (newValue) {
+        getStorageValue(STORAGE_KEY_SESSION).then(merit => {
+          sessionMeritCount = merit || 0;
+          createMuyu();
+        });
+      } else {
+        sessionMeritCount = 0;
+        removeMuyu();
+      }
+    }
+    if (changes[STORAGE_KEY_SESSION] && muyuContainer) {
+      sessionMeritCount = changes[STORAGE_KEY_SESSION].newValue || 0;
+      updateMeritDisplay();
+    }
+  }
+});
+
+init();
