@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "功德木鱼",
+  "version": "1.0.0",
+  "description": "Chrome插件：积功德、抛硬币、功德统计",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "功德木鱼"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["content/content.css"],
+      "js": ["content/content.js"]
+    }
+  ]
+}
